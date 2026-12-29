@@ -1,6 +1,215 @@
 # Changelog
 
-## [Unreleased]
+## [Unreleased] (Place WIP changes in this section until a release is done)
+
+- [zxspectrum] Add the ZX Spectrum target for the FujiNet ZX Spectrum card
+- [msx] NewDisk is NewDiskTypedBlocks, so CONFIG can ask for a blank, MSX-DOS 1 or Nextor disk; needs the fujinet-firmware that creates MSX disks
+- [trs80m1] Add the TRS-80 Model I target for the FujiNet Model I card
+- [s100] Add the S-100 target (s100-cpm), 8080 code for the FujiNet S-100 card
+- [coco] network_has_proceed() recognizes the FujiDOS 1.1 bit-banger ROMs, and network_proceed() works on the fujiversal cart (needs fujinet-firmware #2577 and fujinet-bus-controller-firmware #57)
+- [pmd85] network_bus_read() returns 0 when the READ itself fails instead of the requested length of zeros
+- [pmd85] bus_ready() discards unread Becker data first, so bytes left from an earlier reply aren't taken as the ready answer
+- [pmd85] fuji_read_directory() with FUJI_DIR_FLAG_ADDITIONAL_DATA, and so fuji_file_stat(), return the right file size
+- `PARSER_IMAGE` parser mode, converting an image to screen data (needs fujinet-firmware #2717)
+- [adam] fuji_get_device_enabled_status() reports whether a drive is on (needs fujinet-firmware #2852)
+- [adam] fuji_enable_device(), fuji_disable_device() and fuji_get_device_enabled_status() take a FUJI_DEVICEID_*, not only an AdamNet ID
+- [adam] A command FujiNet refuses no longer waits out the reply timeout before failing
+- [coleco] A network call the cart answers after 91 s is no longer taken for the next call's reply
+
+## [5.1.1] 2026-11-11
+
+- [nes] Add the NES target for the FujiNet NES cartridge
+- [nes][coleco] Boot a loaded ROM image with fuji_user_rom_status() and fuji_enable_user_rom(), as on CoCo and MSX
+- [msx] fuji_enable_user_rom() keeps UNAPI resident, reaching the cartridge's IO window through its subslot; added fuji_set_cart_mode()
+- [msx] UNAPI discovery finds and initializes the FujiNet ROM itself if a ROM that ran first left EXTBIO unhooked
+- fuji_get_device_slots(), fuji_put_device_slots() and the host slot pair take a count that is an expression; CONFIG's `8+2` on Apple II transferred 306 bytes instead of 380
+- [c64] FujiDirEntry.size is 32 bits, so fuji_file_stat() reports files of 64 KiB and up correctly (needs fujinet-firmware #2251)
+- [c64] Read the status byte that each IEC transaction now returns; without it every reply is misread (needs fujinet-firmware #2253)
+- [adam] fuji_wait_jiffies() counts display frames instead of CPU cycles; a 1 s wait took 1.2 s on hardware
+- wait_jiffies() is now fuji_wait_jiffies() and takes a 16-bit count; fuji_sleep_ms() wraps it in milliseconds
+- [msx] fuji_read_appkey() and fuji_write_appkey() link
+- [pmd85] A jiffy is 1/50 s, matching the display; waits ran about 18% long
+- [h89][model2] Each bus call drains stale reply bytes first; [h89] the SLIP sync gives up after 4096 bytes with no END
+- [coleco] Add the ColecoVision target for the FujiNet Coleco cartridge
+- [atari5200] Add the Atari 5200 target for the FujiNet 5200 cartridge
+- [c64] The clock calls go to the clock, IEC device 29, instead of the FujiNet device, which refuses them (needs fujinet-firmware #2342)
+
+## [5.1.0] 2026-10-27
+
+- [msx] UNAPI works from a subslot and under MSX-DOS
+- [h89] Add Heathkit H89 targets (h89-cpm, h89-hdos) using FujiBus over the 8255 PPI, port routines from Jeff Tranter's bring-up
+- [h89] Don't reboot the ESP32 when the card is already set up
+- [msx] network_bus_read/write use NETCMD_READ/NETCMD_WRITE
+- [h89] Set up the 8255 after a reset even when EN reads high
+- fuji_open_directory_filter() no longer sends stale bytes after the path as the filter, and accepts a NULL filter
+- [adam][lynx][c64] network_write() splits a write that does not fit one bus packet instead of overrunning the packet
+- [apple2][adam][lynx][c64][pmd85] Setting the WiFi network with fuji_set_ssid() works; it used to send a garbled network name and password, leaving the FujiNet unable to connect
+- [coco][msx] fuji_enable_user_rom() boots the FujiNet cartridge's user ROM
+- [h89] Port B is an input (mode word C2H), and every program sets up the 8255
+- [adam] Commands FujiNet refuses after accepting them, such as an open, close, seek or write, now report the failure (needs fujinet-firmware #2205)
+- [adam] The reply to a command that waits on the network, such as the status that sends an HTTP request, no longer times out
+- [h89] Port A runs straight to the ESP32 (the card's 74LVC245 is gone): the H89 no longer drives DIR and /OE (needs fujinet-firmware #2232)
+- [adam] fuji_copy_file() waits for a slow copy instead of reporting it failed after about 4 s
+- wait_jiffies() is part of the library
+
+## [5.0.0] 2026-10-09
+
+fujinet-lib-experimental is merged into fujinet-lib.
+
+### Architecture
+
+- [all] Core functions are written once in shared code on top of a small per-platform bus layer
+  (`fuji_bus_call()`), instead of being reimplemented for each platform (Chris Osborn)
+- [all] Build system switched to MekkoGX makefiles; `make release` builds per-platform release zips (Chris Osborn)
+- [all] Added `fujinet-version.h` with `FNLIB_VERSION_*` macros (Chris Osborn)
+- [all] Added an integration test suite under `testing/`, built as one test disk per platform with a
+  menu on Adam, CoCo and MS-DOS (Chris Osborn, Rich Stephens, delysio, Thom Cherryhomes)
+- [all] `fn_device_error` removed (Chris Osborn)
+
+### New platforms
+
+- [msx] MSX, using UNAPI (Chris Osborn)
+- [model2] TRS-80 Model II over FujiNet RS232 (Chris Osborn)
+- [lynx] Atari Lynx (Shawn Jefferson, Chris Osborn)
+- [msdos] Reworked to use the FujiNet RS232 INT F5h interface (FEP-004) (Chris Osborn)
+
+### New features
+
+- [all] QR code functions (Noah Burney, Rich Stephens)
+- [all] `network_set_eol()` and the NETWORK_SET_EOL command (Chris Osborn)
+- [all] `network_proceed()` to check for data or errors without a status command (Chris Osborn)
+- [all] Network filesystem functions and more `network_` functions (Rich Stephens, Chris Osborn)
+- [all] `PARSER_XML` parser mode (Rich Stephens)
+- [all] Clock time format with hundredths of a second (Rich Stephens)
+- [all] File copy waits for the copy to finish (Chris Osborn, Rich Stephens)
+- [adam] App key and clock support (Chris Osborn, Rich Stephens)
+
+### Fixes
+
+- [apple2] `sp_status` sometimes failing (robjustice)
+- [apple2] Clock hundredths (Rich Stephens)
+- [atari] `fuji_scan_for_networks()` reply length (Chris Osborn)
+- [coco] App key write and `fuji_set_directory_position()` (Rich Stephens)
+- [adam] A NAKed app key read is treated as an empty key, and network reads use an explicit length (Rich Stephens)
+- [msdos] Network read/write return 0 on failure (Chris Osborn)
+- [all] Endian handling, `fuji_set_ssid()` and `fuji_create_new()` (Chris Osborn, Rich Stephens)
+
+### Not yet ported
+
+- [vic20] [plus4] have no 5.0 build yet; use 4.11.2 for these
+- [apple2gs] Not ported yet; its build tools need a paid license
+- [dragon] Dragon support was added to the 4.x code after 4.11.2 but has not been ported yet (wdathing)
+
+## [4.11.2] 2026-06-11
+
+- [c64] Fix compilation of broken host_prefix code by using malloc
+- [all] Add logic to build to use the tagged version number in release build directly or git hash
+
+## [4.11.1] 2026-06-11
+
+- Version bump to fix the released files having wrong version number in 4.11.0
+
+## [4.11.0] 2026-06-08
+
+- [vic20] Add vic20 target (Thom Cherryhomes)
+- [plus4] Add plus4 target (Thom Cherryhomes)
+- [Adam] Fix build error for Adam target (Geoff Oltmans)
+- [all] Implement Host prefix commands (Thom Cherryhomes)
+- [Adam] Add missing response.h include, fix memcpy args (Chris Osborn)
+- [msdos] Add appkey support [Eric Carr]
+- [apple2] Update Network Device Channel handling. Move back to use standard SP calls and add extra ctrl command to switch the 
+           active channel. Needs updated fujinet-firmware that supports the new ctrl command. If error from ctrl command, then
+           defaults to Channel 1 [robjustice]
+
+## [4.10.0] 2026-02-20
+
+- [coco] Fix to network_http_set_channel_mode to fix json parsing (Thom Cherryhomes)
+- [msdos] Fix msdos network return vals (Thom Cherryhomes)
+- [adam/apple/coco/commodore/msdos/pmd85] Added fuji_generate_guid() method (Rich Stephens)
+- [coco] Add clock_get_time for coco (Only supports SIMPLE_BINARY format) (Rich Stephens)
+
+## [4.9.0] 2025-11-23
+
+- [coco] Implemented fuji_copy_file (Rich Stephens)
+
+## [4.8.3] 2025-11-23
+
+- [coco] Add isprint debug function
+- [msdos] fix return value and zero memory in network calls
+- [coco/msdos] ensure network_json_query returns C string by nulling last char
+- [coco] fix some includes
+- [workflows] compile against fujinet-config as test
+
+## [4.8.2] 2025-11-16
+
+- [pmd85] Add back to targets list to generate library on release
+- [coco] Fix bug in fuji_set_appkey_details that overwrote the first byte of data of a project that includes fujinet-lib
+- [coco] Remove unneccesary makefile block for mac - make runs fine on mac
+- [coco] Removed legacy -D_CMOC_VERSION_=1 CFLAG, which floods output with "macro redefined" warnings. CMOC already defines this.
+- [build] Guarded hex_dump.c with flag `FN_LIB_DEBUG` which can be enabled via `application.mk`.
+          Added additional docs to `README.md` to explain this.
+          Added comments to top of `build.mk` to explain a little bit about paths that are included.
+          Cosolidated the CFLAGS/ASMFLAGS inclusion in `build.mk` into common pattern.
+          The fix included putting a space after the args in `compiler-cc65.mk` so it was separated from the parameter correctly.
+
+## [4.8.1] 2025-11-01
+
+- [coco] rollback dragon changes for dwread/write that broke coco. Dragon will need testing and future fix potentially by Eric Carr
+- [coco] some dodgy changes for xcode on a mac so it compiles by Andy Diller
+
+## [4.8.0] - 2025-10-30
+
+- [atari] Fix bug in return status being marked ok after extended error 144
+- [fuji] Add field for default timeout (fn_default_timeout), only currently useful for atari. sets timlo (which still defaults to $0F). set before doing any network of fuji device command
+- [tests] updated unit testing to create minimal setup tests, added tests for above changes
+
+## [4.7.9] - 2025-09-23
+
+- [coco] CoCo: Fix fuji_set_directory_position (#41) [Rich Stephens]
+- [release] Add random name generator to releases (#39) [Mark Fisher]
+
+## [4.7.8] - 2025-09-23
+
+- [release] Added github workflow to create PR artifacts and release on tag [FoxxTexx]
+- [msdos] Fix MS-DOS compiling. (#36) [FozzTexx]
+- [coco] Fixes to coco wifi functions, and to fujinet-fuji.h (#33) [Rich Stephens]
+- [adam] Add fn_network support for Adam, merge with Thom's changes (#32) [geoffdaddy]
+- [msdos] implement network. (#31) [Thomas Cherryhomes]
+- [adam] Implement fuji adam (#30) [Thomas Cherryhomes]
+
+
+## [4.7.7] - 2025-06-18
+
+- [atari] Fix return codes from clock_get_time, clock_get_time_tz
+
+## [4.7.6] - 2025-06-17
+
+- [atari] add block reading mode for directories with _fuji_read_directory_block [Mark Fisher]
+- [apple2] fix/refactor clock device and align with latest firmware changes
+- [atari] fix/refactor clock device and align with latest firmware changes
+- [atari] align apetime functionality with original intent with optional alternate TZ for some applications
+
+## [4.7.5] - 2025-04-18
+
+- [apple2] fix sp_init.s not checking all SP devices (HEAD -> main) [Mark Fisher]
+- [coco] fix network_json_parse and network_json_query (upstream/main) [Jan Krupa]
+- [pmd85] fix network_json_parse and network_json_query [Jan Krupa]
+- [pmd85] forgotten network_read_nb() [Jan Krupa]
+- [pmd85] add fuji_ and network_ functions for pmd85 target [Jan Krupa]
+- Const needed in function declaration for network_http_set_channel_mode [Brad Colbert]
+- [msdos] match changes upstream in INT F5 (register changes) [Thomas Cherryhomes]
+- [msdos] first pass of fuji part of fn-lib. [Thomas Cherryhomes]
+- [msdos] fix build.mk for more of watcom's watcomisms. [Thomas Cherryhomes]
+- [msdos] include. [Thomas Cherryhomes]
+- [msdos][fuji] base64_decode_compute [Thomas Cherryhomes]
+- [msdos] add bus methods that talk via INT F5 [Thomas Cherryhomes]
+- [apple2gs] Fix sp_control param count issue [Eric Le Bras]
+- [coco] update error processing [Jan Krupa]
+- [coco] fix compile errors, add missing "const" [Jan Krupa]
+- Added 'const' to input parameter pointers. [Oliver Schmidt]
+- [coco] update *_get_response functions [Jan Krupa]
+- introduce zcc and pmd85 into makefiles [Jan Krupa]
+- [apple2gs] optimize all bus and fn_clock calls to asm [Eric Le Bras]
 
 ## [4.7.4] - 2024-11-13
 
@@ -156,7 +365,7 @@ The only one that shouldn't change to C is sp_dispatch, as it uses self modifyin
 Bugfix release:
 
 - [apple2] fix network_status on apple2enh by setting y specifically
-- replaced BUILD_APPLE2 and BUILD_ATARI in favour of cc65 macros __APPLE2__ and __ATARI__
+- replaced BUILD_APPLE2 and BUILD_ATARI in favor of cc65 macros __APPLE2__ and __ATARI__
 
 ## [3.0.2] - 2024-03-24
 
