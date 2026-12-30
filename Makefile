@@ -17,6 +17,10 @@ PLATFORMS += pmd85
 PLATFORMS += s100-cpm
 PLATFORMS += trs80m1
 PLATFORMS += zxspectrum
+# ORCA/C needs Golden Gate, which is commercial, so CI's container can't have it
+ifneq ($(shell command -v iix 2>/dev/null),)
+PLATFORMS += apple2gs
+endif
 
 # You can run 'make <platform>' to build for a specific platform,
 # or 'make <platform>/<target>' for a platform-specific target.

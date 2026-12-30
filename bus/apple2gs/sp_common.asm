@@ -1,41 +1,82 @@
                 case    on              required for C compatibility
                 mcopy   13/orcainclude/m16.orca assembler macros (short, long etc.)
 
-; set X to the unit number
-; set A to the status or control code
+; These run on the direct page of the sp_* function that calls them, which
+; keeps fwdata_ptr at 1
 
-; CMDLIST       Parameter count (set by sp_status and sp_control)
+; set A to the status/control code (network unit in the high byte) or the length
+; set X to the unit number
+; set Y to the parameter count
+
+; CMDLIST       Parameter count
 ;               Unit number
 ;               Payload pointer (low byte)
 ;               Payload pointer (high byte)
-;               Status/control code
+;               A (low byte)
+;               A (high byte)
 
 sp_common_params start
 
 fwdata_ptr      equ 1                   32-bit ptr
 
-                copy    apple2:src:include:sp.equ
+                copy    bus:apple2gs:sp.equ
 
                 pha
-                phx
-                ldx     sp_fwdata
-                stx     fwdata_ptr
+                phy
+                lda     sp_fwdata
+                sta     fwdata_ptr
                 stz     fwdata_ptr+2
-                ldy     #SP_PAYLOAD_SIZE+1      cmdlist offset + 1
-                pla                             unit number
-                sta     [fwdata_ptr],y          store unit number
-                txa                             set payload pointer to sp_fwdata from X
-                iny                             cmdlist offset + 2
-                sta     [fwdata_ptr],y          set payload pointer
-                pla                             status/control code
-                iny
-                iny                             cmdlist offset + 4
+                ldy     #SP_CMDLIST+2
+                sta     [fwdata_ptr],y          the payload starts the block
+                pla                             parameter count
                 short   m
-                sta     [fwdata_ptr],y          store status/control code
+                ldy     #SP_CMDLIST
+                sta     [fwdata_ptr],y
+                txa                             unit number
+                iny
+                sta     [fwdata_ptr],y
                 long    m
+                pla
+                ldy     #SP_CMDLIST+4
+                sta     [fwdata_ptr],y
 
                 rts
 
                 end
 
-                
+; copy sp_payload to bank 0
+; MVN leaves the data bank register on the destination bank, so save it
+sp_copy_in      start
+
+fwdata_ptr      equ 1                   32-bit ptr
+
+                copy    bus:apple2gs:sp.equ
+
+                phb
+                ldx     #sp_payload
+                ldy     fwdata_ptr
+                lda     #SP_PAYLOAD_SIZE-1
+                mvn     sp_payload,0
+                plb
+
+                rts
+
+                end
+
+; copy the bytes returned in bank 0 to sp_payload
+sp_copy_out     start
+
+fwdata_ptr      equ 1                   32-bit ptr
+
+                copy    bus:apple2gs:sp.equ
+
+                phb
+                ldx     fwdata_ptr
+                ldy     #sp_payload
+                lda     #SP_PAYLOAD_SIZE-1
+                mvn     0,sp_payload
+                plb
+
+                rts
+
+                end

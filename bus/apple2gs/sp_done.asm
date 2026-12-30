@@ -4,17 +4,27 @@
                 mcopy   13:ainclude:M16.MiscTool
                 mcopy   13:ainclude:M16.Memory
 
-; C version 246 bytes, this is 104 or 110 bytes (65c02 vs 6502) as hand written asm
-
+; void sp_done(void)
+; forgets the device ids too, so that the next call runs sp_init again
 sp_done         start
+
+                lda sp_fwdata
+                beq return              nothing was allocated
 
                 ph2 MyID
                 _DisposeAll
                 ph2 MyID
                 _MMShutDown
                 _MTShutDown
+                stz sp_fwdata
+                stz sp_is_init
+                stz sp_fuji_id
+                stz sp_network
+                stz sp_clock_id
+                stz sp_cpm_id
+                stz sp_modem_id
+                stz sp_printer_id
 
-                rtl
+return          rtl
 
                 end
-

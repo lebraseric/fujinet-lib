@@ -1,0 +1,24 @@
+; Smart Port definitions
+
+SP_CMD_STATUS           EQU 0
+SP_CMD_CONTROL          EQU 4
+SP_CMD_READ             EQU 8
+SP_CMD_WRITE            EQU 9
+
+; FUJI versions don't send the network unit
+SP_STATUS_PARAM_COUNT   EQU 3
+SP_CONTROL_PARAM_COUNT  EQU 3
+
+; NETWORK versions have an extra byte for the network unit
+SP_STATUS_PARAM_COUNT_NW   EQU 4
+SP_CONTROL_PARAM_COUNT_NW  EQU 4
+SP_READ_PARAM_COUNT_NW     EQU 5
+SP_WRITE_PARAM_COUNT_NW    EQU 5
+
+SP_PAYLOAD_SIZE         EQU 512
+
+; The firmware can only reach bank 0, so sp_init allocates a block there:
+; the payload, then the parameter list, then the code FWEntry runs
+SP_CMDLIST              EQU SP_PAYLOAD_SIZE
+SP_CALL                 EQU SP_PAYLOAD_SIZE+$10
+SP_BLOCK_SIZE           EQU SP_PAYLOAD_SIZE+$20

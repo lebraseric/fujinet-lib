@@ -19,8 +19,8 @@ coding assistants alike.
 ## Build
 
 The cross-compilers are cc65 (Apple II, Atari, C64, Lynx), CMOC (CoCo), z88dk (Adam, H89, Model
-II, MSX, PMD 85) and Open Watcom (MS-DOS). The `fozztexx/defoogi` container has all of them; CI
-uses it.
+II, MSX, PMD 85), Open Watcom (MS-DOS) and ORCA/C (Apple IIgs). The `fozztexx/defoogi` container has
+all but ORCA/C, which needs the commercial Golden Gate; CI uses it, so it never builds `apple2gs`.
 
 ```sh
 make                      # every platform

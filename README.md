@@ -18,6 +18,12 @@ $ make release
 $ make atari/release
 ```
 
+The Apple IIgs library (`apple2gs`) is built with ORCA/C under
+[Golden Gate](https://goldengate.gitlab.io/), a commercial product, so CI and the release workflow
+leave it out. `make` includes it where `iix` is installed; `make apple2gs/release` builds its zip.
+Extracting the zip loses the library's file type, which the ORCA linker needs:
+`iix chtyp -t lib <library>` puts it back.
+
 ## Releasing a new version of the library
 
 ### Update the changelog

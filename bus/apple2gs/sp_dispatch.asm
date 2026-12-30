@@ -7,12 +7,12 @@
 ; returns any error code from the smart port _sp_dispatch function
 sp_dispatch     start
 
-                copy    apple2:src:include:sp.equ
+                copy    bus:apple2gs:sp.equ
 
 fwdata_ptr      equ 1                   long ptr
 error           equ 5
  
-                ldy     #SP_PAYLOAD_SIZE+$13  command type offset
+                ldy     #SP_CALL+3      command type offset
                 short   m
                 sta     [fwdata_ptr],y  store command type
                 long    m
@@ -24,7 +24,7 @@ error           equ 5
                 ph2     #0              Y register on entry
                 lda     fwdata_ptr
                 clc
-                adc     #SP_PAYLOAD_SIZE+$10  JSR offset
+                adc     #SP_CALL        JSR offset
                 pha
                 _FWEntry
                 short   i
@@ -35,6 +35,7 @@ error           equ 5
                 tax
                 stx     sp_count
                 pla                     Accumulator at exit
+                and     #$00ff          only 8 bits in emulation mode
                 sta     error
                 tax
                 stx     sp_error

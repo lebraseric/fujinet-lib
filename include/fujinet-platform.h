@@ -67,6 +67,22 @@
 #define FUJI_NATIVE_EOL           "\r"
 #define FUJI_JIFFY_HZ             60
 
+#elif defined(__ORCAC__)
+#define FUJI_PLATFORM_APPLE2GS
+/* size_t is 32 bits in ORCA/C, so a sizeof can't go through a variadic call */
+#define FUJI_BUS_CALL_ARGS        FUJI_BUS_CALL_ARGS_AUX4
+#define FUJI_VARIABLE_LEN_PACKETS 1
+#define FUJI_BUS_BIG_ENDIAN       0
+#define FUJI_MAX_DISKS            10
+#define MAX_PASSWORD_LEN          64
+#define FUJI_NETWORK_READ_MAX     0
+#define FUJI_NETWORK_WRITE_MAX    0
+#define FUJI_NEW_DISK_FORMAT      FUJI_NEW_DISK_TYPED_BLOCKS
+#define FUJI_DIR_ENTRY_FORMAT     FUJI_DIR_ENTRY_BOOLS
+#define FUJI_STATUS_FORMAT        FUJI_STATUS_BYTES
+#define FUJI_NATIVE_EOL           "\r"
+#define FUJI_JIFFY_HZ             0  /* decided at run time */
+
 #elif defined(__ATARI__)
 #define FUJI_PLATFORM_ATARI
 #define FUJI_BUS_CALL_ARGS        FUJI_BUS_CALL_ARGS_AUX2

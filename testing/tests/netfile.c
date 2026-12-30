@@ -23,7 +23,7 @@
 
 /* IWM acknowledges every open at the bus level and reports the real result
  * through status, so network_open alone always looks successful there. */
-#ifdef BUILD_APPLE2
+#if defined(BUILD_APPLE2) || defined(BUILD_APPLE2GS)
 static uint8_t fs_open_result(const char *devicespec, uint8_t err)
 {
   uint16_t bw;
@@ -48,7 +48,7 @@ static uint8_t fs_open_result(const char *devicespec, uint8_t err)
 }
 #else
 #define fs_open_result(devicespec, err) (err)
-#endif /* BUILD_APPLE2 */
+#endif /* BUILD_APPLE2 || BUILD_APPLE2GS */
 
 /* Entries end with CRLF, or 0x9B on the Atari. */
 #define DIR_IS_TERMINATOR(c) ((c) == '\r' || (c) == '\n' || (c) == 0x9B)

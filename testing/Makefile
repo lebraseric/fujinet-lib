@@ -16,6 +16,10 @@ PRODUCTS += wifi
 PRODUCTS_DISK_NAME = fntests
 
 PLATFORMS := $(shell awk '/^PLATFORMS[ \t]*\+=/{print $$3}' ../Makefile)
+# The library's Makefile adds this one only where its compiler is installed
+ifeq ($(shell command -v iix 2>/dev/null),)
+PLATFORMS := $(filter-out apple2gs,$(PLATFORMS))
+endif
 
 # You can run 'make <platform>' to build for a specific platform,
 # or 'make <platform>/<target>' for a platform-specific target.
@@ -125,6 +129,7 @@ LIBS_EXTRA_ADAM = $(call library-flag,$(TESTS_LIB).$(PLATFORM).lib)
 LIBS_EXTRA_ADAM_CPM = $(call library-flag,$(TESTS_LIB).$(PLATFORM).lib) \
 	$(call library-flag,eos.lib) $(call library-flag,smartkeys.lib)
 LIBS_EXTRA_APPLE2 = $(call library-flag,$(TESTS_LIB).$(PLATFORM).lib)
+LIBS_EXTRA_APPLE2GS = $(call library-flag,$(TESTS_LIB).$(PLATFORM).lib)
 LIBS_EXTRA_ATARI = $(call library-flag,$(TESTS_LIB).$(PLATFORM).lib)
 LIBS_EXTRA_ATARI5200 = $(call library-flag,$(TESTS_LIB).$(PLATFORM).lib)
 LIBS_EXTRA_C64 = $(call library-flag,$(TESTS_LIB).$(PLATFORM).lib)

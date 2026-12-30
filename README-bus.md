@@ -2,6 +2,7 @@ Platforms with true bi-directional variable payload length:
 
 * Adam
 * Apple II
+* Apple IIgs
 * Atari 5200 (FujiNet cartridge mailbox)
 * ColecoVision (FujiNet cartridge mailbox)
 * MS-DOS (RS232)

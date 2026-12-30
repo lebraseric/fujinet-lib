@@ -209,9 +209,10 @@ void test_fuji_copy_file(void)
 #define NEW_DISK_URL  "N1:SD://" NEW_DISK_NAME
 
 #if !defined(FN_BROKEN_fuji_create_new) \
- && (defined(FUJI_PLATFORM_APPLE2) || defined(FUJI_PLATFORM_ADAM))
+ && (defined(FUJI_PLATFORM_APPLE2) || defined(FUJI_PLATFORM_APPLE2GS) \
+  || defined(FUJI_PLATFORM_ADAM))
 /* Past the bus's limit: ProDOS's on IWM, what mount() can size on AdamNet */
-#ifdef FUJI_PLATFORM_APPLE2
+#if defined(FUJI_PLATFORM_APPLE2) || defined(FUJI_PLATFORM_APPLE2GS)
 #define NEW_DISK_TOO_BIG 70000UL
 #else
 #define NEW_DISK_TOO_BIG 4194304UL
@@ -278,7 +279,7 @@ void test_fuji_create_new(void)
   nd.hostSlot = sd_idx;
   nd.deviceSlot = ds;
   strcpy(nd.filename, NEW_DISK_NAME);
-#if defined(FUJI_PLATFORM_APPLE2)
+#if defined(FUJI_PLATFORM_APPLE2) || defined(FUJI_PLATFORM_APPLE2GS)
   nd.createType = NEW_DISK_TYPE_PO;
   nd.numBlocks = 280;
   want = 280UL * 512;
@@ -330,7 +331,8 @@ void test_fuji_create_new(void)
 
   TEST("the image is deleted", network_fs_delete(NEW_DISK_URL) == FN_ERR_OK);
 
-#if defined(FUJI_PLATFORM_APPLE2) || defined(FUJI_PLATFORM_ADAM)
+#if defined(FUJI_PLATFORM_APPLE2) || defined(FUJI_PLATFORM_APPLE2GS) \
+ || defined(FUJI_PLATFORM_ADAM)
   nd.numBlocks = NEW_DISK_TOO_BIG;
   try_create(&nd, sd_idx);
 #ifdef FN_BROKEN_fuji_create_new_error

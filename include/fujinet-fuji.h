@@ -762,6 +762,9 @@ extern void fuji_wait_jiffies(uint16_t jiffies);
 #if defined(FUJI_PLATFORM_MSX)
 extern bool fuji_is_ntsc_msx(void);
 #define fuji_is_ntsc() fuji_is_ntsc_msx()
+#elif defined(FUJI_PLATFORM_APPLE2GS)
+extern bool fuji_is_ntsc_apple2gs(void);
+#define fuji_is_ntsc() fuji_is_ntsc_apple2gs()
 #else
 #define fuji_is_ntsc() (FUJI_JIFFY_HZ == 60)
 #endif
