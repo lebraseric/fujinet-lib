@@ -1,14 +1,8 @@
 #include <fujinet-fuji.h>
 #ifndef _CMOC_VERSION_
-#include <sys/stat.h>
 #include <string.h>
 #else
 typedef uint8_t uint_fast8_t;
-typedef uint32_t time_t;
-struct stat {
-  size_t st_size;
-  time_t st_mtime;
-};
 #endif /* _CMOC_VERSION_ */
 
 #define MAX_COPY_RETRIES 100
